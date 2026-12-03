@@ -1,4 +1,5 @@
 import * as THREE from './three.module.min.js';
+import {setupDelivery} from './delivery.js?v=3';
 
 const host=document.getElementById('world');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,6 +50,14 @@ for(let i=0;i<11;i++){const a=i*2.399;ball(.18+(i%3)*.08,.035,.1+(i%2)*.05,white
 // Two walls are left open toward the viewer, like the reference dollhouse.
 box(4.36,3.85,.13,.04,wall,0,2.34,-1.87);
 box(.13,3.85,3.85,.04,wall,-2.15,2.34,0);
+// Full-wall portraits face outward, leaving the Christmas room unchanged inside.
+const photoLoader=new THREE.TextureLoader();
+function outerPortrait(path,w,h,x,y,z,angle){
+ const map=photoLoader.load(path,loaded=>{loaded.colorSpace=THREE.SRGBColorSpace;const ratio=loaded.image.width/loaded.image.height,target=w/h;if(ratio<target){loaded.repeat.y=ratio/target;loaded.offset.y=(1-loaded.repeat.y)*.88}else{loaded.repeat.x=target/ratio;loaded.offset.x=(1-loaded.repeat.x)/2}});
+ map.colorSpace=THREE.SRGBColorSpace;const photo=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map}),x,y,z);photo.rotation.y=angle;photo.castShadow=false;return photo;
+}
+outerPortrait('wall-portrait-1.png',4.25,3.7,0,2.34,-1.943,Math.PI);
+outerPortrait('wall-portrait-2.jpg',3.72,3.7,-2.223,2.34,0,-Math.PI/2);
 const panel=mat('#c3cfce');
 for(let i=0;i<7;i++){box(.018,3.58,.022,.005,panel,-1.85+i*.61,2.34,-1.787)}
 box(4.2,.14,.08,.025,mat('#e2dfd2'),0,.52,-1.77);box(.08,.14,3.7,.025,mat('#e2dfd2'),-2.045,.52,0);
@@ -99,7 +108,7 @@ const pillow=box(.43,.38,.15,.09,mat('#eee5d4'),0,.94,-.17,chair);pillow.rotatio
 star(.075,mat('#a1b9af'),0,.95,-.08,chair);
 // Presents with satin bands and looped bows.
 function present(x,z,w,h,color,ribbonColor){const g=new THREE.Group();g.position.set(x,.46,z);g.rotation.y=(x+z)*.15;house.add(g);const body=mat(color),r=mat(ribbonColor,.42);box(w,h,w*.86,.025,body,0,h/2,0,g);box(w+.035,.08,w*.86+.035,.025,body,0,h+.02,0,g);box(w*.16,h+.05,w*.875,.005,r,0,h/2,0,g);box(w+.02,.016,w*.14,.006,r,0,h+.066,0,g);for(const sign of [-1,1]){const b=mesh(new THREE.TorusGeometry(w*.14,w*.035,8,24),r,sign*w*.12,h+.13,0,g);b.scale.y=.55;b.rotation.x=Math.PI/2-.3;b.rotation.z=sign*.35;}return g;}
-present(1.51,-.32,.64,.64,'#a9bec1','#e9e3d3');present(1.45,.43,.58,.85,'#c2c9c2','#8aaeb8');present(-1.45,-1.22,.42,.6,'#d5dbd3','#7d9d95');present(1.04,-.65,.41,.45,'#c1949c','#f0e5d3');
+const surpriseGifts=[present(1.51,-.32,.64,.64,'#a9bec1','#e9e3d3'),present(1.45,.43,.58,.85,'#c2c9c2','#8aaeb8'),present(-1.45,-1.22,.42,.6,'#d5dbd3','#7d9d95'),present(1.04,-.65,.41,.45,'#c1949c','#f0e5d3')];
 // Teddy: a plump fabric body, stitched muzzle, tiny eyes and embroidered paws.
 const bear=new THREE.Group();bear.position.set(.18,.46,.98);bear.rotation.y=.05;house.add(bear);
 const fur=mat('#c3aa8a',1),muzzle=mat('#e4cfaf',1),dark=mat('#4d4942',.5),paw=mat('#b89a80',1);
@@ -148,11 +157,14 @@ const snowMap=texture((c,s)=>{const g=c.createRadialGradient(s/2,s/2,0,s/2,s/2,s
 const snowCount=innerWidth<600?115:190,snowPos=new Float32Array(snowCount*3),snowSeeds=[];
 for(let i=0;i<snowCount;i++){const seed={x:(Math.random()-.5)*11,y:Math.random()*10,z:(Math.random()-.5)*8,speed:.07+Math.random()*.16};snowSeeds.push(seed);snowPos.set([seed.x,seed.y,seed.z],i*3);}
 const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:'#f9ffff',size:2.4,map:snowMap,transparent:true,opacity:.65,depthWrite:false,sizeAttenuation:false}));scene.add(snow);
+const delivery=setupDelivery({onStart(){house.visible=false;ground.visible=false;velocity=0},onReturn(){house.visible=true;ground.visible=true}});
+const raycaster=new THREE.Raycaster(),tapPoint=new THREE.Vector2();let downX=0,downY=0;
+host.addEventListener('click',event=>{if(delivery.active||Math.hypot(event.clientX-downX,event.clientY-downY)>9)return;const r=host.getBoundingClientRect();tapPoint.set((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(tapPoint,camera);let hit=raycaster.intersectObjects(house.children,true)[0]?.object;while(hit&&hit!==house){if(surpriseGifts.includes(hit)){delivery.start();break}hit=hit.parent}});
 // Direct manipulation, with inertia and accessible arrow-key rotation.
 let azimuth=.33,elevation=.23,velocity=0,lastX=0,lastY=0,dragging=false,lastTime=0;
 function updateCamera(){const r=16;camera.position.set(Math.sin(azimuth)*Math.cos(elevation)*r,2.42+Math.sin(elevation)*r,Math.cos(azimuth)*Math.cos(elevation)*r);camera.lookAt(0,2.42,0);}
 function resize(){const aspect=innerWidth/innerHeight;const height=aspect<.75?12:aspect<1.1?10.5:9.5;camera.left=-height*aspect/2;camera.right=height*aspect/2;camera.top=height/2;camera.bottom=-height/2;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
-host.addEventListener('pointerdown',event=>{dragging=true;velocity=0;lastX=event.clientX;lastY=event.clientY;host.setPointerCapture(event.pointerId)});
+host.addEventListener('pointerdown',event=>{if(delivery.active)return;dragging=true;velocity=0;lastX=downX=event.clientX;lastY=downY=event.clientY;host.setPointerCapture(event.pointerId)});
 host.addEventListener('pointermove',event=>{if(!dragging)return;const dx=event.clientX-lastX,dy=event.clientY-lastY;velocity=-dx*.006;azimuth+=velocity;elevation=THREE.MathUtils.clamp(elevation+dy*.003,-.06,.8);lastX=event.clientX;lastY=event.clientY;});
 function release(){dragging=false}host.addEventListener('pointerup',release);host.addEventListener('pointercancel',()=>{release();velocity=0});host.addEventListener('lostpointercapture',release);
 host.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();if(event.key==='ArrowLeft')azimuth-=.12;if(event.key==='ArrowRight')azimuth+=.12;if(event.key==='ArrowUp')elevation=Math.min(.8,elevation+.06);if(event.key==='ArrowDown')elevation=Math.max(-.06,elevation-.06)}});
