@@ -147,7 +147,7 @@ const ground=mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshBasicMaterial({ma
 const snowMap=texture((c,s)=>{const g=c.createRadialGradient(s/2,s/2,0,s/2,s/2,s*.48);g.addColorStop(0,'#fff');g.addColorStop(.35,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,s,s)},64);
 const snowCount=innerWidth<600?115:190,snowPos=new Float32Array(snowCount*3),snowSeeds=[];
 for(let i=0;i<snowCount;i++){const seed={x:(Math.random()-.5)*11,y:Math.random()*10,z:(Math.random()-.5)*8,speed:.07+Math.random()*.16};snowSeeds.push(seed);snowPos.set([seed.x,seed.y,seed.z],i*3);}
-const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:'#f9ffff',size:.045,map:snowMap,transparent:true,opacity:.7,depthWrite:false,sizeAttenuation:true}));scene.add(snow);
+const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:'#f9ffff',size:2.4,map:snowMap,transparent:true,opacity:.65,depthWrite:false,sizeAttenuation:false}));scene.add(snow);
 // Direct manipulation, with inertia and accessible arrow-key rotation.
 let azimuth=.33,elevation=.23,velocity=0,lastX=0,lastY=0,dragging=false,lastTime=0;
 function updateCamera(){const r=16;camera.position.set(Math.sin(azimuth)*Math.cos(elevation)*r,2.42+Math.sin(elevation)*r,Math.cos(azimuth)*Math.cos(elevation)*r);camera.lookAt(0,2.42,0);}
