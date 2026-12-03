@@ -1,5 +1,5 @@
 import * as THREE from './three.module.min.js';
-import {setupDelivery} from './delivery.js?v=3';
+import {setupDelivery} from './delivery.js?v=4';
 
 const host=document.getElementById('world');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
