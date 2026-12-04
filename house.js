@@ -1,5 +1,6 @@
+import './music.js?v=5';
 import * as THREE from './three.module.min.js';
-import {setupDelivery} from './delivery.js?v=4';
+import {setupDelivery} from './delivery.js?v=5';
 
 const host=document.getElementById('world');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -144,7 +145,8 @@ for(const s of [-1,1])ball(.025,.027,.018,dark,s*.14,1.32,.41,snowman);
 const nose=mesh(new THREE.ConeGeometry(.045,.19,20),mat('#bd8f61'),0,1.24,.5,snowman);nose.rotation.x=Math.PI/2;
 for(let i=0;i<3;i++)ball(.025,.026,.018,mat('#77898a'),0,.4+i*.19,.482,snowman);
 const snowScarf=mesh(new THREE.TorusGeometry(.345,.09,12,48),red,0,.97,.02,snowman);snowScarf.rotation.x=Math.PI/2;
-tube([[-.23,.93,.3],[-.7,.8,.38],[-1.1,.87,.39],[-1.58,1.03,.43],[-1.8,.84,.47],[-1.6,.58,.51]],.095,red,snowman);
+const scarfTail=tube([[-.23,.93,.3],[-.7,.8,.38],[-1.1,.87,.39],[-1.58,1.03,.43],[-1.8,.84,.47],[-1.6,.58,.51]],.095,red,snowman);
+const scarfRest=scarfTail.geometry.attributes.position.array.slice();scarfTail.frustumCulled=false;
 box(.27,.55,.07,.04,red,-.25,.74,.46,snowman).rotation.z=-.27;
 const tree=new THREE.Group();tree.position.set(1.13,4.56,-.3);house.add(tree);cylinder(.07,.09,.3,gold,0,.14,0,tree);
 for(let i=0;i<4;i++){const o=mesh(new THREE.ConeGeometry(.49-i*.09,.57,5),mat(i%2?'#527c81':'#608b8c'),0,.43+i*.31,0,tree);o.rotation.y=Math.PI/5;ball(.2-i*.025,.025,.2-i*.025,white,0,.62+i*.31,0,tree);}
@@ -170,6 +172,8 @@ function release(){dragging=false}host.addEventListener('pointerup',release);hos
 host.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();if(event.key==='ArrowLeft')azimuth-=.12;if(event.key==='ArrowRight')azimuth+=.12;if(event.key==='ArrowUp')elevation=Math.min(.8,elevation+.06);if(event.key==='ArrowDown')elevation=Math.max(-.06,elevation-.06)}});
 addEventListener('resize',resize);resize();updateCamera();
 function animate(now){requestAnimationFrame(animate);if(document.hidden)return;const t=now/1000,dt=Math.min((now-lastTime)/1000,.05);lastTime=now;if(!dragging&&!reduced){azimuth+=velocity*dt*60;velocity*=Math.pow(.91,dt*60);}updateCamera();
+if(!reduced){const pos=scarfTail.geometry.attributes.position,gust=.7+Math.min(Math.abs(velocity)*3,1)+(dragging?.35:0);for(let i=0;i<pos.count;i++){const x=scarfRest[i*3],u=Math.max(0,Math.min(1,(-x-.23)/1.45));pos.setXYZ(i,x+Math.sin(t*2-u*4)*.035*u,scarfRest[i*3+1]+Math.sin(t*3.2-u*5)*.12*u*gust,scarfRest[i*3+2]+Math.cos(t*2.8-u*6)*.14*u*gust)}pos.needsUpdate=true;scarfTail.geometry.computeVertexNormals();}
+
  if(!reduced){bear.scale.y=1+Math.sin(t*1.6)*.006;bulbs.forEach((b,i)=>{b.material.opacity=.62+Math.sin(t*1.3+i*.8)*.2});flames.forEach((f,i)=>{f.scale.y=(.18+i%2*.08)*(1+Math.sin(t*5+i*2)*.12)});for(let i=0;i<snowCount;i++){const s=snowSeeds[i];snowPos[i*3]=s.x+Math.sin(t*.18+i)*.11;snowPos[i*3+1]=(s.y-t*s.speed%10+10)%10;}snowGeo.attributes.position.needsUpdate=true;}
  renderer.render(scene,camera);
 }
