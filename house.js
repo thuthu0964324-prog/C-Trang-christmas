@@ -1,6 +1,6 @@
-import './music.js?v=5';
+import './music.js?v=6';
 import * as THREE from './three.module.min.js';
-import {setupDelivery} from './delivery.js?v=5';
+import {setupDelivery} from './delivery.js?v=6';
 
 const host=document.getElementById('world');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

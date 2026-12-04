@@ -1,6 +1,6 @@
-import {setupFinale} from './heart-finale.js?v=5';
+import {setupFinale} from './heart-finale.js?v=6';
 import {createRing} from './proposal-ring.js?v=4';
-import {setupGreetings} from './greetings.js?v=5';
+import {setupGreetings} from './greetings.js?v=6';
 export function setupDelivery({onStart,onReturn}){
  const $=id=>document.getElementById(id),root=$('delivery'),runner=$('runner'),standing=$('runner-standing'),kneeling=$('runner-kneeling'),offering=$('runner-offering');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,finale=setupFinale(),greetings=setupGreetings({onAllRead(){phase='finale';ring?.hide();$('ring-view').hidden=true;$('receive-gift').hidden=true;runner.hidden=true;finale.arm()}});
